@@ -6,11 +6,11 @@ import AsrChart from "@/components/AsrChart";
 import { getLMS, calcZScore, AGE_MIN, AGE_MAX, type Sex } from "@/lib/asr";
 
 function zColor(z: number): string {
-  if (z > 2.0) return "text-orange-500 dark:text-orange-400";
+  if (z > 2.0) return "text-amber-700 dark:text-amber-300";
   if (z > 1.0) return "text-amber-500 dark:text-amber-400";
-  if (z >= -1.0) return "text-emerald-600 dark:text-emerald-400";
+  if (z >= -1.0) return "text-slate-900 dark:text-white";
   if (z >= -2.0) return "text-amber-500 dark:text-amber-400";
-  return "text-orange-500 dark:text-orange-400";
+  return "text-amber-700 dark:text-amber-300";
 }
 
 function zInterpret(z: number): string {
@@ -28,20 +28,13 @@ const CUTOFFS = [
 ];
 
 const inputCls =
-  "w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500";
+  "field";
 
 function parsePositive(s: string): number | null {
   if (s === "") return null;
   const n = parseFloat(s);
   return !isNaN(n) && n > 0 ? n : null;
 }
-
-const toggleCls = (on: boolean) =>
-  `flex-1 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-    on
-      ? "bg-blue-600 text-white"
-      : "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600"
-  }`;
 
 export default function Home() {
   const [sex, setSex] = useState<Sex>("male");
@@ -77,20 +70,20 @@ export default function Home() {
 
 
   return (
-    <AppShell title="指極身長比 SDS" subtitle="6〜18 歳 · 日本人小児 · Hirano 2025（Am J Hum Biol）" maxWidth="6xl">
+    <AppShell title="指極身長比 SDS" footer={<p>6〜18 歳 · 日本人小児 · Hirano 2025（Am J Hum Biol）</p>} maxWidth="6xl">
       <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6">
         <div className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 sm:p-5 shadow-sm">
+          <div className="card">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">性別</p>
-            <div className="flex gap-2 mb-4">
-              <button onClick={() => setSex("male")} className={toggleCls(sex === "male")}>男子</button>
-              <button onClick={() => setSex("female")} className={toggleCls(sex === "female")}>女子</button>
+            <div className="seg mb-4">
+              <button onClick={() => setSex("male")} type="button" aria-pressed={sex === "male"}>男子</button>
+              <button onClick={() => setSex("female")} type="button" aria-pressed={sex === "female"}>女子</button>
             </div>
 
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">年齢</p>
-            <div className="flex gap-2 mb-3">
-              <button onClick={() => setAgeMode("simple")} className={toggleCls(ageMode === "simple")}>年齢で入力</button>
-              <button onClick={() => setAgeMode("exact")} className={toggleCls(ageMode === "exact")}>生年月日から計算</button>
+            <div className="seg mb-3">
+              <button onClick={() => setAgeMode("simple")} type="button" aria-pressed={ageMode === "simple"}>年齢で入力</button>
+              <button onClick={() => setAgeMode("exact")} type="button" aria-pressed={ageMode === "exact"}>生年月日から計算</button>
             </div>
 
             {ageMode === "simple" ? (
@@ -118,11 +111,11 @@ export default function Home() {
             ) : (
               <div className="flex flex-col gap-2">
                 <div>
-                  <label className="text-xs text-slate-400 dark:text-slate-500 mb-1 block">生年月日</label>
+                  <label className="label">生年月日</label>
                   <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className={inputCls} />
                 </div>
                 <div>
-                  <label className="text-xs text-slate-400 dark:text-slate-500 mb-1 block">測定日</label>
+                  <label className="label">測定日</label>
                   <input type="date" value={measureDate} onChange={(e) => setMeasureDate(e.target.value)} className={inputCls} />
                 </div>
                 {age === null && <p className="text-xs text-amber-500">生年月日を入力してください</p>}
@@ -134,17 +127,17 @@ export default function Home() {
               </div>
             )}
             {outOfRange && (
-              <p className="mt-2 text-xs text-red-500 font-medium">対象年齢範囲外です（6〜18 歳のみ）</p>
+              <p className="mt-2 text-xs text-amber-700 font-medium">対象年齢範囲外です（6〜18 歳のみ）</p>
             )}
 
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-4 mb-3">測定値</p>
             <div className="flex flex-col gap-3">
               <div>
-                <label className="text-xs text-slate-400 dark:text-slate-500 mb-1 block">身長 (cm)</label>
+                <label className="label">身長 (cm)</label>
                 <input type="number" inputMode="decimal" value={heightInput} onChange={(e) => setHeightInput(e.target.value)} placeholder="130.0" step={0.1} min={0} className={inputCls} />
               </div>
               <div>
-                <label className="text-xs text-slate-400 dark:text-slate-500 mb-1 block">指極 (cm)</label>
+                <label className="label">指極 (cm)</label>
                 <input type="number" inputMode="decimal" value={spanInput} onChange={(e) => setSpanInput(e.target.value)} placeholder="128.0" step={0.1} min={0} className={inputCls} />
               </div>
               {result.ratio !== null && (
@@ -157,14 +150,14 @@ export default function Home() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 sm:p-5 shadow-sm">
-            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">
+          <div className="card">
+            <p className="card-title mb-3">
               指極身長比曲線（{sex === "male" ? "男子" : "女子"}）
             </p>
 
             {result.z !== null && (
               <div className={`mb-3 rounded-xl px-4 py-3 flex items-center justify-between ${
-                Math.abs(result.z) > 2.0 ? "bg-orange-50 dark:bg-orange-950 border border-orange-200 dark:border-orange-800" : "bg-slate-50 dark:bg-slate-900"
+                Math.abs(result.z) > 2.0 ? "bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30" : "bg-slate-50 dark:bg-slate-950"
               }`}>
                 <div>
                   <p className="text-xs text-slate-500 dark:text-slate-400">指極身長比 SDS</p>
@@ -188,7 +181,7 @@ export default function Home() {
             {age !== null && !outOfRange && (() => {
               const { L, M, S } = getLMS(sex, age);
               return (
-                <div className="mb-3 rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-3">
+                <div className="mb-3 rounded-xl border border-slate-200 dark:border-slate-800 px-4 py-3">
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
                     固定のカットオフは、この年齢・性別では何 SD か
                   </p>
@@ -200,7 +193,7 @@ export default function Home() {
                           result.ratio !== null &&
                           (c.dir === "below" ? result.ratio < c.value : result.ratio > c.value);
                         return (
-                          <tr key={c.value} className="border-t border-slate-100 dark:border-slate-700 first:border-0">
+                          <tr key={c.value} className="border-t border-slate-100 dark:border-slate-800 first:border-0">
                             <td className="py-1.5 pr-2 font-mono text-slate-700 dark:text-slate-200 whitespace-nowrap">
                               {c.dir === "below" ? "<" : ">"} {c.value}
                             </td>
@@ -212,7 +205,7 @@ export default function Home() {
                               {z >= 0 ? "+" : ""}{z.toFixed(2)} SD
                             </td>
                             <td className="py-1.5 text-right whitespace-nowrap">
-                              {hit && <span className="text-orange-500 dark:text-orange-400 font-medium">該当</span>}
+                              {hit && <span className="text-amber-700 dark:text-amber-300 font-medium">該当</span>}
                             </td>
                           </tr>
                         );
@@ -225,9 +218,9 @@ export default function Home() {
 
             <AsrChart sex={sex} ageYears={age} ratio={result.ratio} zScore={result.z} />
 
-            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 space-y-1">
+            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-medium text-orange-500 dark:text-orange-400">目安：</span>
+                <span className="font-medium text-amber-700 dark:text-amber-300">目安：</span>
                 −2 SD 未満は四肢が短い不均衡（SHOX異常症・軟骨無形成症など）、+2 SD 超は四肢が長い体型（Marfan症候群・類宦官体型）を考える。
               </p>
               <p className="text-xs text-slate-400 dark:text-slate-500">
